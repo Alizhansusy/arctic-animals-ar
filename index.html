@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Арктические животные в дополненной реальности</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f0f8ff;
+            color: #333;
+            line-height: 1.6;
+            background-image: linear-gradient(to bottom, #e6f7ff 0%, #f0f8ff 100%);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 40px 0;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            border-radius: 0 0 20px 20px;
+            margin-bottom: 40px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><path fill="white" fill-opacity="0.1" d="M50,5 L60,40 L95,40 L65,60 L75,95 L50,75 L25,95 L35,60 L5,40 L40,40 Z"/></svg>');
+            background-size: 100px;
+            opacity: 0.2;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.3rem;
+            opacity: 0.95;
+            max-width: 700px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .animal-icon {
+            font-size: 2rem;
+            margin: 0 10px;
+            vertical-align: middle;
+        }
+        
+        .content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .ar-container {
+            flex: 2;
+            min-width: 300px;
+            background-color: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e1f5fe;
+        }
+        
+        .controls {
+            flex: 1;
+            min-width: 250px;
+            background-color: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e1f5fe;
+        }
+        
+        .controls h2, .instructions h2 {
+            color: #1e3c72;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #bbdefb;
+            font-size: 1.8rem;
+        }
+        
+        .model-selector {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .model-btn {
+            padding: 18px 15px;
+            background-color: #e3f2fd;
+            border: 2px solid #bbdefb;
+            border-radius: 12px;
+            text-align: left;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-weight: 600;
+            color: #1565c0;
+        }
+        
+        .model-btn:hover {
+            background-color: #bbdefb;
+            border-color: #64b5f6;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .model-btn.active {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            border-color: #1e3c72;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(30, 60, 114, 0.3);
+        }
+        
+        .model-icon {
+            width: 40px;
+            height: 40px;
+            background-color: #2196f3;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+        
+        .model-btn.active .model-icon {
+            background-color: white;
+            color: #1e3c72;
+        }
+        
+        .animal-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+        
+        .animal-latin {
+            font-size: 0.85rem;
+            font-style: italic;
+            color: #666;
+            margin-top: 3px;
+        }
+        
+        .model-btn.active .animal-latin {
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .instructions {
+            background-color: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            margin-bottom: 30px;
+            border: 1px solid #e1f5fe;
+        }
+        
+        .step {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: #f9fdff;
+            border-radius: 10px;
+            border-left: 4px solid #2196f3;
+        }
+        
+        .step-number {
+            background-color: #2196f3;
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            flex-shrink: 0;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        
+        .step-content h3 {
+            margin-bottom: 8px;
+            color: #1e3c72;
+        }
+        
+        .qr-section {
+            text-align: center;
+            background-color: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e1f5fe;
+        }
+        
+        .qr-section h2 {
+            color: #1e3c72;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+        
+        .qr-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+            margin: 30px 0;
+        }
+        
+        .qr-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #f9fdff;
+            padding: 20px;
+            border-radius: 15px;
+            transition: transform 0.3s ease;
+            border: 2px solid #e1f5fe;
+            width: 200px;
+        }
+        
+        .qr-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .qr-code {
+            width: 160px;
+            height: 160px;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #1565c0;
+            border: 2px solid #90caf9;
+            padding: 10px;
+        }
+        
+        .qr-label {
+            font-weight: 700;
+            color: #1e3c72;
+            margin-top: 10px;
+            font-size: 1.1rem;
+            text-align: center;
+        }
+        
+        .animal-type {
+            font-size: 0.9rem;
+            color: #2196f3;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #546e7a;
+            font-size: 0.95rem;
+            border-top: 1px solid #e1f5fe;
+            margin-top: 40px;
+            background-color: #f9fdff;
+            border-radius: 15px 15px 0 0;
+        }
+        
+        .fullscreen-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(33, 150, 243, 0.3);
+        }
+        
+        .fullscreen-btn:hover {
+            background: linear-gradient(135deg, #1976d2 0%, #0d47a1 100%);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(33, 150, 243, 0.4);
+        }
+        
+        .ar-frame-container {
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid #bbdefb;
+            min-height: 500px;
+            position: relative;
+            background: linear-gradient(135deg, #e3f2fd 0%, #f9fdff 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .ar-frame {
+            display: none;
+            width: 100%;
+            height: 70vh;
+            border: none;
+        }
+        
+        .ar-frame.active {
+            display: block;
+        }
+        
+        .model-info {
+            margin-top: 20px;
+            padding: 20px;
+            background: linear-gradient(135deg, #e3f2fd 0%, #f9fdff 100%);
+            border-radius: 12px;
+            border-left: 5px solid #2196f3;
+            border-top: 1px solid #bbdefb;
+        }
+        
+        .model-info h3 {
+            color: #1e3c72;
+            margin-bottom: 10px;
+            font-size: 1.6rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .model-info p {
+            color: #546e7a;
+            line-height: 1.7;
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                flex-direction: column;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .qr-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .qr-item {
+                width: 100%;
+                max-width: 250px;
+            }
+        }
+        
+        .permission-note {
+            background-color: #fff8e1;
+            padding: 18px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 5px solid #ffb300;
+            font-size: 0.95rem;
+            border-top: 1px solid #ffe082;
+        }
+        
+        .permission-note h4 {
+            color: #ff8f00;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .qr-instruction {
+            max-width: 800px;
+            margin: 0 auto 20px;
+            font-size: 1.1rem;
+            color: #546e7a;
+            line-height: 1.7;
+        }
+        
+        .animal-fact {
+            background-color: #e8f5e9;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            border-left: 4px solid #4caf50;
+            font-size: 0.9rem;
+            color: #2e7d32;
+        }
+        
+        .ar-loading {
+            display: none;
+            text-align: center;
+            padding: 30px;
+            color: #1e3c72;
+            font-size: 1.2rem;
+        }
+        
+        .ar-frame-container.loading .ar-loading {
+            display: block;
+        }
+        
+        .ar-frame-container.loading .ar-frame {
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>🐻‍❄️ Арктические животные в AR</h1>
+            <p class="subtitle">Изучайте удивительных обитателей Севера в дополненной реальности. Выберите животное и отсканируйте QR-код!</p>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div class="content">
+            <div class="ar-container">
+                <h2>Просмотр животных в AR</h2>
+                <p>Выберите животное из списка справа, чтобы увидеть его в дополненной реальности. Модели можно вращать и приближать.</p>
+                
+                <div class="ar-frame-container" id="arContainer">
+                    <div class="ar-loading">
+                        <div style="font-size: 2rem; margin-bottom: 10px;">⏳</div>
+                        <div>Загрузка 3D модели...</div>
+                    </div>
+                    
+                    <!-- Модель 1: Полярный медведь -->
+                    <iframe 
+                        src="https://mywebar.com/pi/822896"
+                        frameborder="0"
+                        scrolling="yes"
+                        seamless="seamless"
+                        class="ar-frame active"
+                        style="display:block; width:100%; height:70vh;"
+                        allow="camera;gyroscope;accelerometer;magnetometer;xr-spatial-tracking;microphone;"
+                        id="model1"
+                        data-name="Полярный медведь"
+                        data-latin="Ursus maritimus"
+                        data-fact="Крупнейший наземный хищник планеты. Может весить до 800 кг и проплывать до 160 км без отдыха.">
+                    </iframe>
+                    
+                    <!-- Модель 2: Нарвал -->
+                    <iframe 
+                        src="https://mywebar.com/pi/822925"
+                        frameborder="0"
+                        scrolling="yes"
+                        seamless="seamless"
+                        class="ar-frame"
+                        style="display:block; width:100%; height:70vh;"
+                        allow="camera;gyroscope;accelerometer;magnetometer;xr-spatial-tracking;microphone;"
+                        id="model2"
+                        data-name="Нарвал"
+                        data-latin="Monodon monoceros"
+                        data-fact="Единственный вид китов с длинным прямым бивнем. Достигает 3 метров в длину и используется для навигации во льдах.">
+                    </iframe>
+                    
+                    <!-- Модель 3: Морж -->
+                    <iframe 
+                        src="https://mywebar.com/pi/822928"
+                        frameborder="0"
+                        scrolling="yes"
+                        seamless="seamless"
+                        class="ar-frame"
+                        style="display:block; width:100%; height:70vh;"
+                        allow="camera;gyroscope;accelerometer;magnetometer;xr-spatial-tracking;microphone;"
+                        id="model3"
+                        data-name="Морж"
+                        data-latin="Odobenus rosmarus"
+                        data-fact="Имеет клыки длиной до 1 метра. Использует вибриссы на морде для поиска пищи на дне океана.">
+                    </iframe>
+                    
+                    <!-- Модель 4: Полярная сова -->
+                    <iframe 
+                        src="https://mywebar.com/pi/822930"
+                        frameborder="0"
+                        scrolling="yes"
+                        seamless="seamless"
+                        class="ar-frame"
+                        style="display:block; width:100%; height:70vh;"
+                        allow="camera;gyroscope;accelerometer;magnetometer;xr-spatial-tracking;microphone;"
+                        id="model4"
+                        data-name="Полярная сова"
+                        data-latin="Bubo scandiacus"
+                        data-fact="Единственная сова с преимущественно белым оперением. Может поворачивать голову на 270 градусов.">
+                    </iframe>
+                </div>
+                
+                <button class="fullscreen-btn" onclick="toggleFullscreen()">🌐 Полноэкранный режим</button>
+                
+                <div class="model-info" id="currentModelInfo">
+                    <h3>🐻‍❄️ Полярный медведь</h3>
+                    <p><strong>Латинское название:</strong> <em>Ursus maritimus</em></p>
+                    <p>Крупнейший наземный хищник планеты. Может весить до 800 кг и проплывать до 160 км без отдыха. Обитает в арктических регионах, преимущественно на морском льду.</p>
+                    <div class="animal-fact">
+                        <strong>Интересный факт:</strong> Подошвы лап полярного медведя покрыты мехом для сцепления со льдом и теплоизоляции.
+                    </div>
+                </div>
+                
+                <div class="permission-note">
+                    <h4>📸 Важно!</h4>
+                    <p>При первом запуске AR-контента необходимо разрешить доступ к камере вашего устройства. Без этого функция дополненной реальности работать не будет. Также убедитесь, что у вас стабильное интернет-соединение.</p>
+                </div>
+            </div>
+            
+            <div class="controls">
+                <h2>Выберите животное</h2>
+                <p>Нажмите на животное для просмотра в AR:</p>
+                
+                <div class="model-selector">
+                    <button class="model-btn active" onclick="switchModel('model1')">
+                        <span class="model-icon">🐻‍❄️</span>
+                        <div>
+                            <div class="animal-name">Полярный медведь</div>
+                            <div class="animal-latin">Ursus maritimus</div>
+                        </div>
+                    </button>
+                    
+                    <button class="model-btn" onclick="switchModel('model2')">
+                        <span class="model-icon">🦄</span>
+                        <div>
+                            <div class="animal-name">Нарвал</div>
+                            <div class="animal-latin">Monodon monoceros</div>
+                        </div>
+                    </button>
+                    
+                    <button class="model-btn" onclick="switchModel('model3')">
+                        <span class="model-icon">🦭</span>
+                        <div>
+                            <div class="animal-name">Морж</div>
+                            <div class="animal-latin">Odobenus rosmarus</div>
+                        </div>
+                    </button>
+                    
+                    <button class="model-btn" onclick="switchModel('model4')">
+                        <span class="model-icon">🦉</span>
+                        <div>
+                            <div class="animal-name">Полярная сова</div>
+                            <div class="animal-latin">Bubo scandiacus</div>
+                        </div>
+                    </button>
+                </div>
+                
+                <div class="instructions">
+                    <h2>Как использовать</h2>
+                    
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            <h3>Выберите животное</h3>
+                            <p>Нажмите на одного из арктических обитателей в списке слева.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            <h3>Отсканируйте QR-код</h3>
+                            <p>Используйте QR-код для этого животного со смартфона.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <div class="step-content">
+                            <h3>Разрешите доступ к камере</h3>
+                            <p>При открытии AR-страницы разрешите доступ к камере.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="step">
+                        <div class="step-number">4</div>
+                        <div class="step-content">
+                            <h3>Изучайте животное</h3>
+                            <p>Наведите камеру на ровную поверхность и наблюдайте за животным в AR.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="qr-section">
+            <h2>QR-коды для сканирования</h2>
+            <p class="qr-instruction">Каждое животное имеет свой QR-код. Отсканируйте его камерой смартфона для просмотра 3D модели в дополненной реальности прямо у себя в комнате!</p>
+            
+            <div class="qr-container">
+                <div class="qr-item">
+                    <div class="qr-code">
+                        <div style="text-align: center;">
+                            <div style="font-size: 3rem; margin-bottom: 10px;">🐻‍❄️</div>
+                            <div style="font-size: 0.9rem;">Полярный медведь</div>
+                        </div>
+                    </div>
+                    <div class="qr-label">Полярный медведь</div>
+                    <div class="animal-type">Хищник</div>
+                    <a href="https://mywebar.com/pi/822896" target="_blank" style="font-size: 0.85rem; margin-top: 10px; color: #2196f3; text-decoration: none;">🔗 Открыть ссылку</a>
+                </div>
+                
+                <div class="qr-item">
+                    <div class="qr-code">
+                        <div style="text-align: center;">
+                            <div style="font-size: 3rem; margin-bottom: 10px;">🦄</div>
+                            <div style="font-size: 0.9rem;">Нарвал</div>
+                        </div>
+                    </div>
+                    <div class="qr-label">Нарвал</div>
+                    <div class="animal-type">Морское млекопитающее</div>
+                    <a href="https://mywebar.com/pi/822925" target="_blank" style="font-size: 0.85rem; margin-top: 10px; color: #2196f3; text-decoration: none;">🔗 Открыть ссылку</a>
+                </div>
+                
+                <div class="qr-item">
+                    <div class="qr-code">
+                        <div style="text-align: center;">
+                            <div style="font-size: 3rem; margin-bottom: 10px;">🦭</div>
+                            <div style="font-size: 0.9rem;">Морж</div>
+                        </div>
+                    </div>
+                    <div class="qr-label">Морж</div>
+                    <div class="animal-type">Ластоногое</div>
+                    <a href="https://mywebar.com/pi/822928" target="_blank" style="font-size: 0.85rem; margin-top: 10px; color: #2196f3; text-decoration: none;">🔗 Открыть ссылку</a>
+                </div>
+                
+                <div class="qr-item">
+                    <div class="qr-code">
+                        <div style="text-align: center;">
+                            <div style="font-size: 3rem; margin-bottom: 10px;">🦉</div>
+                            <div style="font-size: 0.9rem;">Полярная сова</div>
+                        </div>
+                    </div>
+                    <div class="qr-label">Полярная сова</div>
+                    <div class="animal-type">Птица</div>
+                    <a href="https://mywebar.com/pi/822930" target="_blank" style="font-size: 0.85rem; margin-top: 10px; color: #2196f3; text-decoration: none;">🔗 Открыть ссылку</a>
+                </div>
+            </div>
+            
+            <p style="margin-top: 20px; color: #546e7a;">Или перейдите по прямым ссылкам выше под каждым QR-кодом.</p>
+        </div>
+    </div>
+    
+    <footer>
+        <div class="container">
+            <p><strong>Арктические животные в дополненной реальности</strong> | Изучайте удивительный мир Севера с помощью технологий AR</p>
+            <p>Создано с использованием MyWebAR | Для корректной работы необходимы камера и поддержка AR на вашем устройстве</p>
+        </div>
+    </footer>
+    
+    <script>
+        // Текущая активная модель
+        let activeModel = 'model1';
+        
+        // Информация о животных
+        const animalFacts = {
+            model1: {
+                name: "Полярный медведь",
+                latin: "Ursus maritimus",
+                fact: "Крупнейший наземный хищник планеты. Может весить до 800 кг и проплывать до 160 км без отдыха.",
+                detail: "Обитает в арктических регионах, преимущественно на морском льду. Питается в основном тюленями. Имеет толстый слой жира и густой мех для защиты от холода.",
+                interesting: "Подошвы лап полярного медведя покрыты мехом для сцепления со льдом и теплоизоляции."
+            },
+            model2: {
+                name: "Нарвал",
+                latin: "Monodon monoceros", 
+                fact: "Единственный вид китов с длинным прямым бивнем. Достигает 3 метров в длину и используется для навигации во льдах.",
+                detail: "Обитает в арктических водах вокруг Гренландии, Канады и России. Бивень на самом деле является зубом, который прорастает через верхнюю губу.",
+                interesting: "Бивень нарвала содержит до 10 миллионов нервных окончаний и помогает чувствовать изменения температуры и давления."
+            },
+            model3: {
+                name: "Морж",
+                latin: "Odobenus rosmarus",
+                fact: "Имеет клыки длиной до 1 метра. Использует вибриссы на морде для поиска пищи на дне океана.",
+                detail: "Обитает в мелководных морских районах Арктики. Питается в основном моллюсками, которых находит на морском дне. Может замедлять сердцебиение для длительного погружения.",
+                interesting: "Моржи могут спать в воде, удерживаясь на поверхности с помощью надутых горловых мешков."
+            },
+            model4: {
+                name: "Полярная сова",
+                latin: "Bubo scandiacus",
+                fact: "Единственная сова с преимущественно белым оперением. Может поворачивать голову на 270 градусов.",
+                detail: "Обитает в тундре Северного полушария. Активна как днем, так и ночью. Питается в основном леммингами, но может охотиться на зайцев и птиц.",
+                interesting: "Полярные совы строят гнезда прямо на земле, используя для этого небольшие углубления."
+            }
+        };
+        
+        // Функция для переключения между моделями
+        function switchModel(modelId) {
+            // Показать индикатор загрузки
+            document.getElementById('arContainer').classList.add('loading');
+            
+            // Скрыть текущую активную модель
+            document.getElementById(activeModel).classList.remove('active');
+            document.querySelector(`button[onclick="switchModel('${activeModel}')"]`).classList.remove('active');
+            
+            // Показать выбранную модель
+            setTimeout(() => {
+                document.getElementById(modelId).classList.add('active');
+                document.querySelector(`button[onclick="switchModel('${modelId}')"]`).classList.add('active');
+                
+                // Обновить информацию о животном
+                updateAnimalInfo(modelId);
+                
+                // Обновить активную модель
+                activeModel = modelId;
+                
+                // Скрыть индикатор загрузки
+                setTimeout(() => {
+                    document.getElementById('arContainer').classList.remove('loading');
+                }, 500);
+            }, 300);
+        }
+        
+        // Функция для обновления информации о животном
+        function updateAnimalInfo(modelId) {
+            const animal = animalFacts[modelId];
+            document.getElementById('currentModelInfo').innerHTML = `
+                <h3>${getAnimalEmoji(modelId)} ${animal.name}</h3>
+                <p><strong>Латинское название:</strong> <em>${animal.latin}</em></p>
+                <p>${animal.detail}</p>
+                <div class="animal-fact">
+                    <strong>Интересный факт:</strong> ${animal.interesting}
+                </div>
+            `;
+        }
+        
+        // Функция для получения эмодзи животного
+        function getAnimalEmoji(modelId) {
+            switch(modelId) {
+                case 'model1': return '🐻‍❄️';
+                case 'model2': return '🦄';
+                case 'model3': return '🦭';
+                case 'model4': return '🦉';
+                default: return '🐾';
+            }
+        }
+        
+        // Функция для переключения полноэкранного режима
+        function toggleFullscreen() {
+            const iframe = document.getElementById(activeModel);
+            
+            if (!document.fullscreenElement) {
+                if (iframe.requestFullscreen) {
+                    iframe.requestFullscreen();
+                } else if (iframe.webkitRequestFullscreen) {
+                    iframe.webkitRequestFullscreen();
+                } else if (iframe.msRequestFullscreen) {
+                    iframe.msRequestFullscreen();
+                }
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                } else if (document.msExitFullscreen) {
+                    document.msExitFullscreen();
+                }
+            }
+        }
+        
+        // Обработка сообщений о изменении размера iframe
+        window.addEventListener('message', function(event) {
+            if (event.origin !== "https://mywebar.com") return;
+            
+            if (event.data && event.data.height) {
+                document.getElementById(activeModel).style.height = event.data.height + 'px';
+            }
+        });
+        
+        // Добавляем обработчик для выхода из полноэкранного режима
+        document.addEventListener('fullscreenchange', exitHandler);
+        document.addEventListener('webkitfullscreenchange', exitHandler);
+        document.addEventListener('mozfullscreenchange', exitHandler);
+        document.addEventListener('MSFullscreenChange', exitHandler);
+        
+        function exitHandler() {
+            if (!document.fullscreenElement && 
+                !document.webkitIsFullScreen && 
+                !document.mozFullScreen && 
+                !document.msFullscreenElement) {
+                console.log('Выход из полноэкранного режима');
+            }
+        }
+        
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            // Установим начальную информацию о животном
+            updateAnimalInfo('model1');
+            
+            // Добавляем обработчики загрузки для iframe
+            const iframes = document.querySelectorAll('.ar-frame');
+            iframes.forEach(iframe => {
+                iframe.addEventListener('load', function() {
+                    console.log(`Загружена модель: ${this.getAttribute('data-name')}`);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
